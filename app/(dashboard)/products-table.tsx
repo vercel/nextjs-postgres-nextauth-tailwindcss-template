@@ -31,14 +31,17 @@ export function ProductsTable({
   totalProducts: number;
 }) {
   let router = useRouter();
-  let productsPerPage = 5;
+  const productsPerPage = 5;
+  const start = products.length ? offset + 1 : 0;
+  const end = products.length ? offset + products.length : 0;
 
   function prevPage() {
-    router.back();
+    const previousOffset = Math.max(0, offset - productsPerPage);
+    router.push(`/?offset=${previousOffset}`, { scroll: false });
   }
 
   function nextPage() {
-    router.push(`/?offset=${offset}`, { scroll: false });
+    router.push(`/?offset=${end}`, { scroll: false });
   }
 
   return (
@@ -80,7 +83,7 @@ export function ProductsTable({
           <div className="text-xs text-muted-foreground">
             Showing{' '}
             <strong>
-              {Math.max(0, Math.min(offset - productsPerPage, totalProducts) + 1)}-{offset}
+              {start}-{end}
             </strong>{' '}
             of <strong>{totalProducts}</strong> products
           </div>
@@ -90,7 +93,7 @@ export function ProductsTable({
               variant="ghost"
               size="sm"
               type="submit"
-              disabled={offset === productsPerPage}
+              disabled={offset === 0}
             >
               <ChevronLeft className="mr-2 h-4 w-4" />
               Prev
@@ -100,7 +103,7 @@ export function ProductsTable({
               variant="ghost"
               size="sm"
               type="submit"
-              disabled={offset + productsPerPage > totalProducts}
+              disabled={end === 0 || end >= totalProducts}
             >
               Next
               <ChevronRight className="ml-2 h-4 w-4" />
