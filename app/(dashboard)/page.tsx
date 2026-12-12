@@ -13,11 +13,8 @@ export default async function ProductsPage(
 ) {
   const searchParams = await props.searchParams;
   const search = searchParams.q ?? '';
-  const offset = searchParams.offset ?? 0;
-  const { products, newOffset, totalProducts } = await getProducts(
-    search,
-    Number(offset)
-  );
+  const offset = search ? 0 : Number(searchParams.offset ?? 0);
+  const { products, totalProducts } = await getProducts(search, offset);
 
   return (
     <Tabs defaultValue="all">
@@ -48,8 +45,8 @@ export default async function ProductsPage(
       <TabsContent value="all">
         <ProductsTable
           products={products}
-          offset={newOffset ?? 0}
-          totalProducts={totalProducts}
+          offset={offset}
+          totalProducts={search ? products.length : totalProducts}
         />
       </TabsContent>
     </Tabs>
